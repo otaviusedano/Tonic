@@ -5,12 +5,13 @@ import { defineConfig, type Plugin } from 'vite'
 
 /**
  * Cross-origin isolation lets the neural voice (ONNX Runtime WebAssembly)
- * use several CPU threads. `credentialless` keeps cross-origin fonts,
- * Hugging Face downloads and Wikimedia audio loading without CORP headers.
+ * use several CPU threads. WebKit only knows `require-corp`, which blocks
+ * cross-origin files unless they are requested with CORS: fonts, Hugging Face
+ * downloads and Wikimedia audio all are (see `crossorigin` in index.html).
  */
 const ISOLATION_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin',
-  'Cross-Origin-Embedder-Policy': 'credentialless',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
 }
 
 /** GitHub Pages has no rewrite rules: each route needs a file, and 404.html catches the rest. */

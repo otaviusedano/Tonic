@@ -10,6 +10,7 @@ import useHumanRecording from '@/hooks/UseHumanRecording'
 import useOwnVoicePlayback from '@/hooks/UseOwnVoicePlayback'
 import usePracticeSession from '@/hooks/UsePracticeSession'
 import { resolveVoiceSource, type default as usePronouncer } from '@/hooks/UsePronouncer'
+import useReferenceAfterAttempt from '@/hooks/UseReferenceAfterAttempt'
 import type useSpeechRecognition from '@/hooks/UseSpeechRecognition'
 import { useWordSense } from '@/hooks/UseTranslation'
 import type { PronouncingDictionary } from '@/services/dictionary'
@@ -132,12 +133,20 @@ const WordPracticeSheet = ({
     pronouncer.pronounce({ text: word.text, words: [word], rate, recording, useNeural })
   }
 
+  const expectReference = useReferenceAfterAttempt(session.latest, ownVoice.isRevealed, () =>
+    pronouncer.pronounce({ text: word.text, words: [word], rate, recording, useNeural }),
+  )
+
   const handleRepeat = async () => {
     if (recognition.isListening) return recognition.stop()
     setMessage(null)
     pronouncer.stop()
+    pronouncer.unlockAudio()
+    expectReference(true)
     const heardSomething = await session.evaluate()
-    if (!heardSomething) setMessage('Não consegui entender. Tente de novo.')
+    if (heardSomething) return
+    expectReference(false)
+    setMessage('Não consegui entender. Tente de novo.')
   }
 
   const activeSyllable = playingSyllable ?? selectedSyllable
@@ -259,6 +268,7 @@ const WordPracticeSheet = ({
           onListen={handleListen}
           onRepeat={handleRepeat}
           isPlaying={pronouncer.isPlaying}
+          isPreparing={pronouncer.isLoading}
           isRecording={recognition.isListening}
           canRecord={recognition.isSupported}
           disabled={false}

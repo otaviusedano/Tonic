@@ -13,6 +13,8 @@ interface PracticeControlsProps {
   onListen: () => void
   onRepeat: () => void
   isPlaying: boolean
+  /** The neural voice is still generating the audio */
+  isPreparing: boolean
   isRecording: boolean
   canRecord: boolean
   disabled: boolean
@@ -26,6 +28,7 @@ const PracticeControls = ({
   onListen,
   onRepeat,
   isPlaying,
+  isPreparing,
   isRecording,
   canRecord,
   disabled,
@@ -40,14 +43,14 @@ const PracticeControls = ({
         <Icon name={isPlaying ? 'stop' : 'speaker'} size={22} />
         <span>
           {isPlaying ? 'Parar' : 'Ouvir'}
-          <small>{VOICE_LABELS[voiceSource]}</small>
+          <small>{isPreparing ? 'preparando a voz…' : VOICE_LABELS[voiceSource]}</small>
         </span>
       </button>
       <button
         type="button"
         className={`${styles.repeat} ${isRecording ? styles.recording : ''}`}
         onClick={onRepeat}
-        disabled={disabled || !canRecord || isPlaying}
+        disabled={disabled || !canRecord}
       >
         <Icon name={isRecording ? 'stop' : 'mic'} size={22} />
         <span>

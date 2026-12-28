@@ -1,12 +1,12 @@
 import { useEffect, useMemo } from 'react'
 
 import { cancelPrefetch, prefetchSpeech } from '@/services/neuralVoice'
-import type { DictionaryWord } from '@/types/pronunciation'
+import type { PhraseItem } from '@/utils/kokoroPhonemes'
 import { toNeuralPhonemes } from './UsePronouncer'
 
 export interface SpeechPrefetch {
-  text: string
-  words: DictionaryWord[]
+  /** What to say; null when a word is missing from the dictionary */
+  items: PhraseItem[] | null
   rate: number
 }
 
@@ -29,8 +29,8 @@ const useNeuralPrefetch = (requests: SpeechPrefetch[], isEnabled: boolean) => {
   const requestsKey = useMemo(
     () =>
       requests
-        .flatMap(({ text, words, rate }) => {
-          const phonemes = toNeuralPhonemes(text, words)
+        .flatMap(({ items, rate }) => {
+          const phonemes = toNeuralPhonemes(items)
           return phonemes ? [toLine(rate, phonemes)] : []
         })
         .join('\n'),

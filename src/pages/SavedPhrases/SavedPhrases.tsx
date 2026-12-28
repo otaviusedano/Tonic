@@ -11,6 +11,7 @@ import useSavedPhrases from '@/hooks/UseSavedPhrases'
 import { usePhraseTranslation, useTranslatorState } from '@/hooks/UseTranslation'
 import { toDictionaryWords } from '@/services/dictionary'
 import { removePhrase, type SavedPhrase } from '@/services/savedPhrases'
+import { toPhraseItems } from '@/utils/phraseItems'
 import { scoreTone } from '@/utils/scoreTone'
 import { tokenize } from '@/utils/tokenize'
 import styles from './SavedPhrases.module.css'
@@ -145,8 +146,7 @@ const SavedPhrases = () => {
     () =>
       dictionary
         ? phrases.slice(0, MAX_PREFETCHED_CARDS).map(({ id, text }) => ({
-            text,
-            words: toDictionaryWords(dictionary, tokenize(text)),
+            items: toPhraseItems(text, toDictionaryWords(dictionary, tokenize(text))),
             rate: rates[id] ?? DEFAULT_RATE,
           }))
         : [],

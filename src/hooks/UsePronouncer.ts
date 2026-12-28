@@ -31,13 +31,13 @@ interface PronounceOptions {
   text: string
   words: DictionaryWord[]
   rate: number
-  recording: HumanRecording | null
+  /** Used when the neural voice cannot speak; may still be loading */
+  recording: HumanRecording | null | Promise<HumanRecording | null>
   useNeural: boolean
 }
 
-/** Kokoro phoneme string for a word or phrase, or null when the neural voice cannot say it. */
-export const toNeuralPhonemes = (text: string, words: DictionaryWord[]) => {
-  const items = toPhraseItems(text, words)
+/** Kokoro phoneme string for a word, phrase or syllable, or null when the neural voice cannot say it. */
+export const toNeuralPhonemes = (items: PhraseItem[] | null) => {
   if (!items) return null
   const input = buildKokoroInput(items)
   return isKokoroCompatible(input) ? input.phonemes : null
@@ -50,7 +50,7 @@ export const resolveVoiceSource = (
   recording: HumanRecording | null,
   useNeural: boolean,
 ): VoiceSource => {
-  if (useNeural && toNeuralPhonemes(text, words)) return 'neural'
+  if (useNeural && toNeuralPhonemes(toPhraseItems(text, words))) return 'neural'
   return recording ? 'human' : 'synthetic'
 }
 
@@ -88,10 +88,10 @@ const usePronouncer = () => {
   useEffect(() => () => stop(), [stop])
 
   /** Safari only lets audio start if the context is resumed during the tap, before any await. */
-  const unlockAudio = () => {
+  const unlockAudio = useCallback(() => {
     contextRef.current ??= new AudioContext()
     contextRef.current.resume().catch(() => undefined)
-  }
+  }, [])
 
   const playNeural = (request: number, text: string, words: DictionaryWord[], rate: number) => {
     const items = toPhraseItems(text, words)
@@ -130,7 +130,9 @@ const usePronouncer = () => {
 
   const playRecording = (request: number, recording: HumanRecording, words: DictionaryWord[], rate: number) =>
     new Promise<boolean>((resolve) => {
-      const audio = new Audio(recording.audioUrl)
+      const audio = new Audio()
+      audio.crossOrigin = 'anonymous'
+      audio.src = recording.audioUrl
       audio.playbackRate = rate
       audio.preservesPitch = true
       audioRef.current = audio
@@ -183,8 +185,9 @@ const usePronouncer = () => {
       setIsLoading(false)
       // Neural voice failed for this request: fall back to the classic voice
     }
+    const human = await recording
     if (request !== requestRef.current) return
-    if (!(recording && (await playRecording(request, recording, words, rate)))) {
+    if (!(human && (await playRecording(request, human, words, rate)))) {
       if (request === requestRef.current) await playSynthetic(request, text, words, rate)
     }
     if (request === requestRef.current) setPlayback(null)
@@ -214,13 +217,11 @@ const usePronouncer = () => {
     return played
   }
 
-  const finish = useCallback(() => setPlayback(null), [])
-
   return {
     pronounce,
     pronounceSyllable,
     stop,
-    finish,
+    unlockAudio,
     playback,
     isLoading,
     isPlaying: playback !== null || isLoading || synthesis.isSpeaking,

@@ -14,21 +14,32 @@ import WordCard from '@/components/WordCard/WordCard'
 import WordPracticeSheet from '@/components/WordPracticeSheet/WordPracticeSheet'
 import useDictionary from '@/hooks/UseDictionary'
 import useHumanRecording from '@/hooks/UseHumanRecording'
-import useNeuralPrefetch from '@/hooks/UseNeuralPrefetch'
+import useNeuralPrefetch, { type SpeechPrefetch } from '@/hooks/UseNeuralPrefetch'
 import useNeuralVoice from '@/hooks/UseNeuralVoice'
 import useOwnVoicePlayback from '@/hooks/UseOwnVoicePlayback'
 import usePracticeSession from '@/hooks/UsePracticeSession'
 import usePronouncer, { resolveVoiceSource } from '@/hooks/UsePronouncer'
+import useReferenceAfterAttempt from '@/hooks/UseReferenceAfterAttempt'
 import useSavedPhrases from '@/hooks/UseSavedPhrases'
 import useSpeechRecognition from '@/hooks/UseSpeechRecognition'
 import { usePhraseTranslation, useTranslatorState, useWordTranslations } from '@/hooks/UseTranslation'
+import { findHumanRecording } from '@/services/commonsAudio'
+import { toDictionaryWords } from '@/services/dictionary'
 import { savePhrase } from '@/services/savedPhrases'
+import type { DictionaryWord } from '@/types/pronunciation'
+import { describeWord } from '@/utils/describeWord'
 import { findExpressions, findWordEntry } from '@/utils/expressions'
-import { normalizePhrase } from '@/utils/tokenize'
+import { toPhraseItems } from '@/utils/phraseItems'
+import { normalizePhrase, tokenize } from '@/utils/tokenize'
 import styles from './FreePractice.module.css'
 
 /** Words of the phrase whose audio is prepared ahead, so tapping one plays at once. */
 const MAX_PREFETCHED_WORDS = 10
+
+const toSyllableRequests = ({ text, variants }: DictionaryWord, rate: number): SpeechPrefetch[] =>
+  variants[0]
+    ? describeWord(text, variants[0]).syllables.map(({ phones }) => ({ items: [{ pronunciation: phones }], rate }))
+    : []
 
 const FreePractice = () => {
   const [searchParams] = useSearchParams()
@@ -62,20 +73,22 @@ const FreePractice = () => {
   const isSaved = savedPhrases.some(({ text }) => normalizePhrase(text) === phraseKey)
   const selectedWord = selectedIndex !== null ? targetWords[selectedIndex] : null
 
-  // Phrase at the chosen speed first, then each word, then the phrase at the other speeds
+  // Syllables of the open word first, then the phrase, each word, their syllables, and the phrase at the other speeds
   const prefetchRequests = useMemo(
     () => [
-      { text: deferredPhrase, words: targetWords, rate },
-      ...targetWords.slice(0, MAX_PREFETCHED_WORDS).map((word) => ({ text: word.text, words: [word], rate })),
+      ...(selectedWord ? toSyllableRequests(selectedWord, rate) : []),
+      { items: toPhraseItems(deferredPhrase, targetWords), rate },
+      ...targetWords.slice(0, MAX_PREFETCHED_WORDS).map((word) => ({ items: toPhraseItems(word.text, [word]), rate })),
+      ...targetWords.slice(0, MAX_PREFETCHED_WORDS).flatMap((word) => toSyllableRequests(word, rate)),
       ...PLAYBACK_RATES.filter(({ value }) => value !== rate).map(({ value }) => ({
-        text: deferredPhrase,
-        words: targetWords,
+        items: toPhraseItems(deferredPhrase, targetWords),
         rate: value,
       })),
     ],
-    [deferredPhrase, targetWords, rate],
+    [deferredPhrase, targetWords, rate, selectedWord],
   )
-  useNeuralPrefetch(prefetchRequests, voice.isNeuralActive)
+  // Paused while dictating, so the model is free to speak the new phrase
+  useNeuralPrefetch(prefetchRequests, voice.isNeuralActive && !isDictating)
 
   /** False cognates use the glossary, which knows what machine translation gets wrong. */
   const glossOf = (text: string) => {
@@ -83,32 +96,51 @@ const FreePractice = () => {
     return entry?.kind === 'false-cognate' ? entry.meaning : (wordTranslations[text] ?? null)
   }
 
+  const speak = (text: string, words: DictionaryWord[]) =>
+    pronouncer.pronounce({
+      text,
+      words,
+      rate,
+      recording: words.length === 1 ? findHumanRecording(words[0].key) : null,
+      useNeural: voice.isNeuralActive,
+    })
+
+  const expectReference = useReferenceAfterAttempt(latest, ownVoice.isRevealed, () => speak(deferredPhrase, targetWords))
+
   const handleDictate = async () => {
     if (recognition.isListening) return recognition.stop()
     setMessage(null)
+    pronouncer.stop()
+    pronouncer.unlockAudio()
     setIsDictating(true)
     const heard = await recognition.listen()
     setIsDictating(false)
-    if (heard) setPhrase(heard.transcript.trim())
+    if (!heard) return
+    const text = heard.transcript.trim()
+    setPhrase(text)
+    if (dictionary) speak(text, toDictionaryWords(dictionary, tokenize(text)))
   }
 
   const handleListen = () => {
     if (pronouncer.isPlaying) return pronouncer.stop()
-    pronouncer.pronounce({
-      text: deferredPhrase,
-      words: targetWords,
-      rate,
-      recording,
-      useNeural: voice.isNeuralActive,
-    })
+    speak(deferredPhrase, targetWords)
+  }
+
+  const handleSelectWord = (index: number) => {
+    setSelectedIndex(index)
+    speak(targetWords[index].text, [targetWords[index]])
   }
 
   const handleRepeat = async () => {
     if (recognition.isListening) return recognition.stop()
     setMessage(null)
     pronouncer.stop()
+    pronouncer.unlockAudio()
+    expectReference(true)
     const heardSomething = await session.evaluate()
-    if (!heardSomething) setMessage('Não consegui entender. Tente de novo.')
+    if (heardSomething) return
+    expectReference(false)
+    setMessage('Não consegui entender. Tente de novo.')
   }
 
   const handleSave = () =>
@@ -169,7 +201,7 @@ const FreePractice = () => {
                   reference={wordScore?.reference}
                   score={wordScore?.score}
                   translation={glossOf(word.text)}
-                  onSelect={() => setSelectedIndex(index)}
+                  onSelect={() => handleSelectWord(index)}
                 />
               )
             })}
@@ -218,6 +250,7 @@ const FreePractice = () => {
             onListen={handleListen}
             onRepeat={handleRepeat}
             isPlaying={pronouncer.isPlaying && selectedIndex === null}
+            isPreparing={pronouncer.isLoading && selectedIndex === null}
             isRecording={isRecordingPhrase}
             canRecord={recognition.isSupported}
             disabled={!hasScorableWords || isDictating}

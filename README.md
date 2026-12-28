@@ -18,7 +18,7 @@ O microfone exige **Chrome, Edge ou Safari** (Web Speech API) e `localhost` ou H
 O site fica em <https://otaviusedano.github.io/Tonic/>. Cada push na `main` roda lint, testes e build e publica no GitHub Pages (`.github/workflows/deploy.yml`).
 
 - O endereço base `/Tonic/` está em `vite.config.ts`; mude lá se o repositório trocar de nome.
-- O GitHub Pages não aceita cabeçalhos próprios. No Chrome, no Edge e no Android, `public/isolation-sw.js` acrescenta COOP/COEP para a voz neural usar vários núcleos. No Safari e no Firefox ela roda em um núcleo só, cerca de duas vezes mais devagar.
+- O GitHub Pages não aceita cabeçalhos próprios. Fora do iPhone e do iPad, `public/isolation-sw.js` acrescenta COOP/COEP para a voz neural usar vários núcleos; sem isso ela roda em um núcleo só, cerca de duas vezes mais devagar. Como a política é `require-corp`, todo arquivo de outro site precisa ser pedido com CORS (`crossorigin`); a fonte Satoshi é baixada por `src/services/fonts.ts` por causa disso.
 - No Android, a sua voz não é gravada durante a tentativa, porque o microfone costuma servir a um só recurso por vez e a nota tem prioridade. No iPhone e no iPad, a gravação para se o reconhecimento não ouvir nada (`utils/micSharing.ts`).
 - Salvos e notas ficam em cada navegador; não passam de um aparelho para outro.
 
@@ -58,6 +58,8 @@ Tudo fica no `localStorage` deste navegador (chave `tonic.saved-phrases`): texto
 A frase traduzida aparece em letra pequena abaixo das sílabas, e cada card de palavra mostra, ainda menor, a tradução da palavra isolada (falsos cognatos usam o glossário). Nos cards da pasta Salvos, a tradução fica embaixo da frase. Ao abrir uma palavra, mostra o sentido dela **naquela frase**. Para isso, o app traduz a frase com a palavra marcada de cinco jeitos e só aceita um sentido que também esteja na tradução da frase inteira (`utils/translation.ts`). Sem acordo, mostra a frase traduzida em vez de arriscar.
 
 ## Vozes
+
+A voz de referência fala sozinha em três momentos: quando você termina de falar uma frase no microfone do campo de texto, depois da sua gravação em **Repetir** (para comparar) e quando você toca em uma palavra. Dentro da palavra, cada sílaba toca ao ser tocada.
 
 O botão na tela inicial troca entre a voz neural e a clássica, e a escolha fica salva. Enquanto a neural baixa, ou quando uma palavra não está no CMUdict, toca a clássica.
 
