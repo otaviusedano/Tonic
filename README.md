@@ -79,3 +79,4 @@ src/
 ├── types/
 └── utils/        # sílabas, IPA, alinhamento, pontuação (+ testes)
 ```
+# Tonic
