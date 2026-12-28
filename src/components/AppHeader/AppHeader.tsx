@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 
 import Icon from '@/components/Icon/Icon'
+import VoiceRepair from '@/components/VoiceRepair/VoiceRepair'
 import useSavedPhrases from '@/hooks/UseSavedPhrases'
 import useTheme from '@/hooks/UseTheme'
 import styles from './AppHeader.module.css'
@@ -30,6 +31,7 @@ const AppHeader = () => {
           <NavLink to="/salvos" className={linkClass}>
             Salvos{saved.length > 0 && <span className={styles.count}>{saved.length}</span>}
           </NavLink>
+          <VoiceRepair />
           <button type="button" className={styles.theme} onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
           </button>

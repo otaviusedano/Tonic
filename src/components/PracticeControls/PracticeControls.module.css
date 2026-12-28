@@ -45,8 +45,8 @@
 }
 
 .repeat {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--repeat-background, var(--color-primary));
+  color: var(--repeat-ink, var(--color-on-primary));
   border: 1.5px solid var(--color-primary);
 }
 
@@ -62,6 +62,7 @@
 
 .recording {
   background: var(--color-score-low);
+  color: var(--color-on-primary);
   border-color: var(--color-score-low);
 }
 

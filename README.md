@@ -72,7 +72,9 @@ O botão na tela inicial troca entre a voz neural e a clássica, e a escolha fic
 
 A voz neural leva cerca de 2 s para gerar uma frase. Para o Ouvir tocar na hora, o app gera o áudio em segundo plano assim que você para de digitar (a frase na velocidade escolhida, depois cada palavra, depois a frase nas outras velocidades) e guarda os últimos 60 áudios na memória (`services/neuralVoice.ts`). Na pasta Salvos, prepara os 10 primeiros cards. Um clique passa na frente do que está sendo preparado.
 
-Os cabeçalhos COOP/COEP em `vite.config.ts` deixam a voz neural usar vários núcleos do processador. No site publicado, quem faz isso é o service worker (veja Publicação); sem eles funciona, só mais devagar.
+Se o motor cair ou ficar em silêncio, ele reinicia sozinho (até duas vezes em cinco minutos) e, enquanto isso, a frase sai na voz clássica. O botão **Reparar voz**, no topo da página, faz isso à mão: reinicia o motor e a saída de som e, se os arquivos salvos não abrirem, baixa a voz de novo. Um ponto vermelho no botão avisa que o motor desistiu (`services/neuralVoice.ts`, `services/audioOutput.ts`).
+
+Os cabeçalhos COOP/COEP em `vite.config.ts` deixam a voz neural usar vários núcleos do processador. Eles precisam ir também nas respostas 304: sem isso, o WebKit recusa o worker guardado em cache e a voz só carrega na primeira visita. No site publicado, quem faz isso é o service worker (veja Publicação); sem eles funciona, só mais devagar.
 
 O modelo é o `onnx-community/Kokoro-82M-v1.0-ONNX-timestamped` (8 bits), que tem os mesmos pesos do Kokoro v1.0 e devolve a duração de cada fonema. Os fonemas do CMUdict são convertidos para a notação Misaki americana, a que o Kokoro usa (`utils/kokoroPhonemes.ts`).
 

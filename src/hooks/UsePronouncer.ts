@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { playSamples, unlockAudio, type Sound } from '@/services/audioOutput'
 import type { HumanRecording } from '@/services/commonsAudio'
 import { synthesizePhonemes } from '@/services/neuralVoice'
 import type { DictionaryWord } from '@/types/pronunciation'
@@ -66,32 +67,21 @@ const usePronouncer = () => {
   const [playback, setPlayback] = useState<Playback | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const contextRef = useRef<AudioContext | null>(null)
-  const sourceRef = useRef<AudioBufferSourceNode | null>(null)
+  const soundRef = useRef<Sound | null>(null)
   const requestRef = useRef(0)
   const { cancel: cancelSynthesis, speak } = synthesis
 
   const stop = useCallback(() => {
     requestRef.current++
     audioRef.current?.pause()
-    try {
-      sourceRef.current?.stop()
-    } catch {
-      // already stopped
-    }
-    sourceRef.current = null
+    soundRef.current?.stop()
+    soundRef.current = null
     cancelSynthesis()
     setIsLoading(false)
     setPlayback(null)
   }, [cancelSynthesis])
 
   useEffect(() => () => stop(), [stop])
-
-  /** Safari only lets audio start if the context is resumed during the tap, before any await. */
-  const unlockAudio = useCallback(() => {
-    contextRef.current ??= new AudioContext()
-    contextRef.current.resume().catch(() => undefined)
-  }, [])
 
   const playNeural = (request: number, text: string, words: DictionaryWord[], rate: number) => {
     const items = toPhraseItems(text, words)
@@ -107,24 +97,18 @@ const usePronouncer = () => {
     setIsLoading(false)
     if (request !== requestRef.current) return true
 
-    contextRef.current ??= new AudioContext()
-    const context = contextRef.current
-    await context.resume()
-    const buffer = context.createBuffer(1, waveform.length, KOKORO_SAMPLE_RATE)
-    buffer.copyToChannel(new Float32Array(waveform), 0)
-    const source = context.createBufferSource()
-    source.buffer = buffer
-    source.connect(context.destination)
-    sourceRef.current = source
+    const sound = await playSamples(waveform, KOKORO_SAMPLE_RATE)
+    if (request !== requestRef.current) {
+      sound.stop()
+      return true
+    }
+    soundRef.current = sound
 
     const symbols = items.flatMap(({ pronunciation }) => (pronunciation ? [pronunciation.map(({ symbol }) => symbol)] : []))
     const timeline = durationsToTimeline(input, durations, symbols, waveform.length)
 
-    await new Promise<void>((resolve) => {
-      source.onended = () => resolve()
-      source.start()
-      setPlayback({ timeline, startedAt: performance.now(), isEstimated: false, source: 'neural' })
-    })
+    setPlayback({ timeline, startedAt: performance.now(), isEstimated: false, source: 'neural' })
+    await sound.finished
     return true
   }
 

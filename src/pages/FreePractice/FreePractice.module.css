@@ -334,15 +334,10 @@
     margin-top: var(--space-2);
   }
 
-  /* The solid tile: the two actions of the exercise, in inverted colors */
   .dock {
-    --color-primary: var(--tile-solid-ink);
-    --color-on-primary: var(--tile-solid);
-    --color-surface: transparent;
-    --color-surface-sunken: color-mix(in srgb, var(--tile-solid-ink) 14%, transparent);
-    --color-ink: var(--tile-solid-ink);
-    --color-ink-muted: color-mix(in srgb, var(--tile-solid-ink) 80%, transparent);
-    --color-ink-subtle: var(--color-ink-muted);
+    /* Same quiet color as the other tiles; the actions stand out by size, not by a solid block */
+    --repeat-background: var(--color-primary-soft);
+    --repeat-ink: var(--color-primary);
 
     /* Follows the scroll and never outgrows the window: both buttons stay in reach */
     position: sticky;
@@ -352,7 +347,7 @@
     z-index: 1;
     display: flex;
     padding: var(--space-4);
-    background: var(--tile-solid);
+    background: var(--color-surface-sunken);
     border: none;
     border-radius: var(--radius-lg);
     box-shadow: none;
@@ -384,10 +379,6 @@
     letter-spacing: -0.02em;
   }
 
-  .dockInner > div:has(button) > div:first-child > button:first-child {
-    background: color-mix(in srgb, var(--tile-solid-ink) 12%, transparent);
-  }
-
   .dockInner > div:has(button) > div:first-child svg {
     width: 36px;
     height: 36px;
@@ -398,18 +389,7 @@
     letter-spacing: 0;
   }
 
-  .dock [aria-checked='true'] {
-    background: var(--tile-solid-ink);
-    color: var(--tile-solid);
-    box-shadow: none;
-  }
-
   .voice select {
     max-width: 150px;
-    color: var(--tile-solid-ink);
-  }
-
-  .voice option {
-    background: var(--tile-solid);
   }
 }

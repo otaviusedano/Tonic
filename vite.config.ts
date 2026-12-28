@@ -14,6 +14,20 @@ const ISOLATION_HEADERS = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
 
+/**
+ * `server.headers` leaves out "304 Not Modified" answers. WebKit then refuses the
+ * cached worker files, so the voice only loaded on the very first visit.
+ */
+const isolationHeaders = (): Plugin => ({
+  name: 'isolation-headers',
+  configureServer: ({ middlewares }) => {
+    middlewares.use((_request, response, next) => {
+      Object.entries(ISOLATION_HEADERS).forEach(([name, value]) => response.setHeader(name, value))
+      next()
+    })
+  },
+})
+
 /** GitHub Pages has no rewrite rules: each route needs a file, and 404.html catches the rest. */
 const staticRoutes = (): Plugin => ({
   name: 'static-routes',
@@ -27,11 +41,10 @@ const staticRoutes = (): Plugin => ({
 export default defineConfig(({ command, isPreview }) => ({
   // The published site lives at github.io/Tonic/; development stays at the root
   base: command === 'build' || isPreview ? '/Tonic/' : '/',
-  plugins: [react(), staticRoutes()],
+  plugins: [react(), isolationHeaders(), staticRoutes()],
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
-  server: { headers: ISOLATION_HEADERS },
   preview: { headers: ISOLATION_HEADERS },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['@huggingface/transformers'] },
