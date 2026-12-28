@@ -117,3 +117,286 @@
   background: var(--color-surface);
   font-size: var(--text-xs);
 }
+
+.compose,
+.scores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.scores:not(:has(> section)),
+.desktopOnly,
+.emptyWords {
+  display: none;
+}
+
+/*
+ * Desktop: a bento box. Compartments of different sizes share one thin gutter,
+ * each holds a single subject, and together they fill the window.
+ */
+@media (min-width: 960px) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(230px, 1fr) minmax(0, 2.4fr) minmax(250px, 1.15fr);
+    grid-template-rows: auto auto minmax(180px, 1fr) auto;
+    grid-template-areas:
+      'intro compose mouth'
+      'dock  words   mouth'
+      'dock  words   scores'
+      'method method method';
+    gap: var(--bento-gap);
+    max-width: var(--bento-width);
+    min-height: min(calc(100dvh - var(--header-height)), 1100px);
+    padding: var(--bento-gap);
+  }
+
+  .intro {
+    grid-area: intro;
+    justify-content: space-between;
+    padding: var(--space-6);
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-lg);
+  }
+
+  .intro h1 {
+    font-size: 2rem;
+  }
+
+  .intro [role='radiogroup'] {
+    background: var(--color-surface);
+  }
+
+  .intro p {
+    font-size: var(--text-sm);
+  }
+
+  .compose {
+    grid-area: compose;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-6) var(--space-4);
+    background: var(--color-surface);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-lg);
+  }
+
+  .compose:focus-within {
+    border-color: var(--color-primary);
+  }
+
+  /* The whole tile is the field */
+  .compose > section,
+  .compose > section > div {
+    flex: 1;
+  }
+
+  .compose > section > div {
+    border: none;
+    box-shadow: none;
+  }
+
+  .compose textarea {
+    padding: 0;
+    font-size: clamp(1.5rem, 2.1vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .compose > section > div > div {
+    padding: var(--space-2) 0 0;
+  }
+
+  .breakdown,
+  .emptyWords {
+    grid-area: words;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .breakdown {
+    padding: var(--space-5);
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-lg);
+  }
+
+  .words {
+    flex: 1;
+    gap: var(--space-2);
+  }
+
+  .words > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .words[data-density='roomy'] > * {
+    padding: var(--space-5) var(--space-6);
+  }
+
+  .words[data-density='roomy'] > * > :first-child {
+    font-size: clamp(1.75rem, 2.6vw, 2.75rem);
+    line-height: 1.15;
+  }
+
+  .words[data-density='roomy'] > * > :not(:first-child) {
+    font-size: var(--text-md);
+  }
+
+  .mouth {
+    grid-area: mouth;
+    display: flex;
+  }
+
+  .mouth figure {
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+
+  .mouth svg {
+    width: 100%;
+    border-radius: var(--radius-md);
+  }
+
+  .mouth figcaption {
+    min-height: 82px;
+    padding: 0 var(--space-3) var(--space-2);
+  }
+
+  .scores,
+  .scores:not(:has(> section)) {
+    grid-area: scores;
+    display: flex;
+    gap: var(--bento-gap);
+  }
+
+  .scores > section {
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    box-shadow: none;
+  }
+
+  .scores > section:first-child {
+    flex: 1 0 auto;
+    align-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* Score ring beside the text when there is room, above it when there is not */
+  .scores > section:first-child > div:last-child {
+    flex: 1 1 150px;
+  }
+
+  /* The list scrolls inside its tile, so the grid keeps the height of the window */
+  .scores > section:nth-child(2) {
+    flex: 1 1 0;
+    min-height: 168px;
+    overflow: hidden;
+  }
+
+  .scores > section:nth-child(2) > div {
+    flex-shrink: 0;
+    height: 48px;
+  }
+
+  .method {
+    grid-area: method;
+  }
+
+  .method li {
+    break-inside: avoid;
+  }
+
+  .method ul {
+    display: block;
+    columns: 3 280px;
+    column-gap: var(--space-10);
+  }
+
+  .method li + li {
+    margin-top: var(--space-2);
+  }
+
+  /* The solid tile: the two actions of the exercise, in inverted colors */
+  .dock {
+    --color-primary: var(--tile-solid-ink);
+    --color-on-primary: var(--tile-solid);
+    --color-surface: transparent;
+    --color-surface-sunken: color-mix(in srgb, var(--tile-solid-ink) 14%, transparent);
+    --color-ink: var(--tile-solid-ink);
+    --color-ink-muted: color-mix(in srgb, var(--tile-solid-ink) 80%, transparent);
+    --color-ink-subtle: var(--color-ink-muted);
+
+    /* Follows the scroll and never outgrows the window: both buttons stay in reach */
+    position: sticky;
+    top: calc(var(--header-height) + var(--bento-gap));
+    grid-area: dock;
+    max-height: max(360px, calc(100dvh - 350px));
+    z-index: 1;
+    display: flex;
+    padding: var(--space-4);
+    background: var(--tile-solid);
+    border: none;
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+
+  .dockInner {
+    flex: 1;
+    max-width: none;
+    margin: 0;
+  }
+
+  .dockInner > div:has(button) {
+    flex: 1;
+  }
+
+  .dockInner > div:has(button) > div:first-child {
+    flex: 1;
+    grid-template-columns: 1fr;
+  }
+
+  .dockInner > div:has(button) > div:first-child > button {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: 116px;
+    padding: var(--space-5);
+    border-width: 0;
+    font-size: var(--text-xl);
+    letter-spacing: -0.02em;
+  }
+
+  .dockInner > div:has(button) > div:first-child > button:first-child {
+    background: color-mix(in srgb, var(--tile-solid-ink) 12%, transparent);
+  }
+
+  .dockInner > div:has(button) > div:first-child svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dockInner > div:has(button) > div:first-child small {
+    font-size: var(--text-sm);
+    letter-spacing: 0;
+  }
+
+  .dock [aria-checked='true'] {
+    background: var(--tile-solid-ink);
+    color: var(--tile-solid);
+    box-shadow: none;
+  }
+
+  .voice select {
+    max-width: 150px;
+    color: var(--tile-solid-ink);
+  }
+
+  .voice option {
+    color: #01130b;
+  }
+}

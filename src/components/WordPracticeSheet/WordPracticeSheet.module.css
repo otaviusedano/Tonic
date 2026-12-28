@@ -172,3 +172,60 @@
   font-size: var(--text-sm);
   font-weight: 700;
 }
+
+@media (min-width: 960px) {
+  .backdrop {
+    align-items: center;
+    padding: var(--space-6);
+  }
+
+  .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--bento-gap);
+    max-width: 1000px;
+    max-height: calc(100dvh - 48px);
+    padding: var(--bento-gap);
+    border-radius: 32px;
+  }
+
+  .sheet > * {
+    grid-column: 1 / -1;
+  }
+
+  .close {
+    top: var(--space-6);
+    right: var(--space-6);
+    z-index: 1;
+  }
+
+  .sheet > .header,
+  .sheet > .header + section {
+    grid-column: 1;
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+  }
+
+  .sheet > .mouth {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+  }
+
+  .mouth figure {
+    flex: 1;
+    justify-content: center;
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+
+  .sheet .mouth svg {
+    width: 100%;
+  }
+
+  .score {
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+}

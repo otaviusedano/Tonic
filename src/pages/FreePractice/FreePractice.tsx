@@ -3,9 +3,11 @@ import { useSearchParams } from 'react-router-dom'
 
 import AttemptHistory from '@/components/AttemptHistory/AttemptHistory'
 import AttemptResult from '@/components/AttemptResult/AttemptResult'
+import EmptyTile from '@/components/EmptyTile/EmptyTile'
 import MethodNote from '@/components/MethodNote/MethodNote'
 import MouthDiagram from '@/components/MouthDiagram/MouthDiagram'
 import PhraseComposer from '@/components/PhraseComposer/PhraseComposer'
+import PhraseIdeas from '@/components/PhraseIdeas/PhraseIdeas'
 import { PLAYBACK_RATES } from '@/components/PlaybackRatePicker/playbackRates'
 import PracticeControls from '@/components/PracticeControls/PracticeControls'
 import TranslationNote from '@/components/TranslationNote/TranslationNote'
@@ -36,6 +38,8 @@ import styles from './FreePractice.module.css'
 
 /** Words of the phrase whose audio is prepared ahead, so tapping one plays at once. */
 const MAX_PREFETCHED_WORDS = 10
+/** Up to this many words, the desktop cards grow to fill their tile. */
+const ROOMY_WORDS = 6
 
 const toSyllableRequests = ({ text, variants }: DictionaryWord, rate: number): SpeechPrefetch[] =>
   variants[0]
@@ -170,23 +174,34 @@ const FreePractice = () => {
         <VoiceToggle mode={voice.mode} status={voice.status} onChange={voice.setMode} />
       </header>
 
-      <PhraseComposer
-        value={phrase}
-        onChange={setPhrase}
-        onDictate={handleDictate}
-        isDictating={isDictating && recognition.isListening}
-        canDictate={recognition.isSupported}
-        isSaved={isSaved}
-        onSave={handleSave}
-      />
+      <div className={styles.compose}>
+        <PhraseComposer
+          value={phrase}
+          onChange={setPhrase}
+          onDictate={handleDictate}
+          isDictating={isDictating && recognition.isListening}
+          canDictate={recognition.isSupported}
+          isSaved={isSaved}
+          onSave={handleSave}
+        />
 
-      {!recognition.isSupported && (
-        <p className={styles.notice}>
-          Este navegador não oferece reconhecimento de voz. Use Chrome, Edge ou Safari para gravar e receber a nota.
-        </p>
+        {!recognition.isSupported && (
+          <p className={styles.notice}>
+            Este navegador não oferece reconhecimento de voz. Use Chrome, Edge ou Safari para gravar e receber a nota.
+          </p>
+        )}
+
+        {isLoading && <p className={styles.loading}>Carregando dicionário de pronúncia…</p>}
+      </div>
+
+      {targetWords.length === 0 && (
+        <div className={styles.emptyWords}>
+          <EmptyTile icon="speaker" title="As sílabas da sua frase aparecem aqui">
+            Escreva, fale no microfone ou comece por uma destas:
+            <PhraseIdeas onPick={setPhrase} />
+          </EmptyTile>
+        </div>
       )}
-
-      {isLoading && <p className={styles.loading}>Carregando dicionário de pronúncia…</p>}
 
       {targetWords.length > 0 && (
         <section className={styles.breakdown} aria-label="Sílabas e fonemas">
@@ -194,7 +209,7 @@ const FreePractice = () => {
             <h2>Sílabas</h2>
             <span>Toque numa palavra para treiná-la sozinha</span>
           </div>
-          <div className={styles.words}>
+          <div className={styles.words} data-density={targetWords.length <= ROOMY_WORDS ? 'roomy' : 'regular'}>
             {targetWords.map((word, index) => {
               const wordScore = ownVoice.isRevealed ? scoreOf(index) : undefined
               return (
@@ -217,30 +232,36 @@ const FreePractice = () => {
         </section>
       )}
 
-      {hasScorableWords && (
-        <MouthDiagram
-          playback={selectedWord ? null : pronouncer.playback}
-          words={phraseWords}
-          idleSymbol={null}
-        />
-      )}
+      <div className={hasScorableWords ? styles.mouth : `${styles.mouth} ${styles.desktopOnly}`}>
+        <MouthDiagram playback={selectedWord ? null : pronouncer.playback} words={phraseWords} idleSymbol={null} />
+      </div>
 
-      {latest && (
-        <AttemptResult
-          attempt={latest}
-          previous={session.previous}
-          attemptNumber={session.attempts.length}
-          best={session.best}
-          isPlayingOwn={ownVoice.isPlayingOwn}
-          isRevealed={ownVoice.isRevealed}
-          onReplayOwn={ownVoice.replay}
-          onSkip={ownVoice.skip}
-        />
-      )}
+      <div className={styles.scores}>
+        {!latest && (
+          <EmptyTile icon="trend" title="Sua nota aparece aqui">
+            Toque em Repetir e fale a frase em inglês.
+          </EmptyTile>
+        )}
 
-      <AttemptHistory attempts={ownVoice.isRevealed ? session.attempts : session.attempts.slice(0, -1)} />
+        {latest && (
+          <AttemptResult
+            attempt={latest}
+            previous={session.previous}
+            attemptNumber={session.attempts.length}
+            best={session.best}
+            isPlayingOwn={ownVoice.isPlayingOwn}
+            isRevealed={ownVoice.isRevealed}
+            onReplayOwn={ownVoice.replay}
+            onSkip={ownVoice.skip}
+          />
+        )}
 
-      <MethodNote />
+        <AttemptHistory attempts={ownVoice.isRevealed ? session.attempts : session.attempts.slice(0, -1)} />
+      </div>
+
+      <div className={styles.method}>
+        <MethodNote />
+      </div>
 
       <footer className={styles.dock}>
         <div className={styles.dockInner}>

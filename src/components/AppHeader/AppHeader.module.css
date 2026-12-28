@@ -60,3 +60,15 @@
   font-size: var(--text-xs);
   text-align: center;
 }
+
+@media (min-width: 960px) {
+  .header {
+    border-bottom: none;
+  }
+
+  .inner {
+    max-width: var(--bento-width);
+    min-height: var(--header-height);
+    padding: var(--space-2) var(--space-6);
+  }
+}

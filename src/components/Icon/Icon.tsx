@@ -1,4 +1,4 @@
-type IconName = 'speaker' | 'mic' | 'stop' | 'close' | 'info' | 'trend' | 'bookmark' | 'check' | 'play' | 'trash'
+export type IconName = 'speaker' | 'mic' | 'stop' | 'close' | 'info' | 'trend' | 'bookmark' | 'check' | 'play' | 'trash'
 
 const PATHS: Record<IconName, string> = {
   speaker: 'M4 9v6h4l5 4V5L8 9H4Zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4Zm-2.5-8.2v2.1a7 7 0 0 1 0 12.2v2.1a9 9 0 0 0 0-16.4Z',

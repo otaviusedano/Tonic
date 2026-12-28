@@ -1,0 +1,29 @@
+.empty {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+    text-align: center;
+  }
+
+  .empty strong {
+    font-size: var(--text-md);
+    color: var(--color-ink);
+  }
+
+  .empty svg {
+    color: var(--color-primary);
+  }
+}

@@ -54,4 +54,12 @@
   --shadow-float: 0 8px 32px rgb(28 35 33 / 0.16);
 
   --content-width: 600px;
+  /** Desktop bento grid */
+  --bento-width: 1640px;
+  --bento-gap: 12px;
+  --header-height: 61px;
+
+  /* Solid tile that stands out in the bento grid */
+  --tile-solid: var(--color-primary);
+  --tile-solid-ink: var(--color-on-primary);
 }

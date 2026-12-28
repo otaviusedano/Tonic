@@ -225,12 +225,9 @@ const WordPracticeSheet = ({
           canVoiceSyllables={useNeural}
         />
 
-        <MouthDiagram
-          size="large"
-          playback={pronouncer.playback}
-          words={[mouthLabel]}
-          idleSymbol={idleSymbol}
-        />
+        <div className={styles.mouth}>
+          <MouthDiagram size="large" playback={pronouncer.playback} words={[mouthLabel]} idleSymbol={idleSymbol} />
+        </div>
 
         {session.latest && !ownVoice.isRevealed && (
           <div className={styles.score}>
