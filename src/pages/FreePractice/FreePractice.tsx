@@ -27,6 +27,7 @@ import { findHumanRecording } from '@/services/commonsAudio'
 import { toDictionaryWords } from '@/services/dictionary'
 import { savePhrase } from '@/services/savedPhrases'
 import type { DictionaryWord } from '@/types/pronunciation'
+import { addApostrophes } from '@/utils/contractions'
 import { describeWord } from '@/utils/describeWord'
 import { findExpressions, findWordEntry } from '@/utils/expressions'
 import { toPhraseItems } from '@/utils/phraseItems'
@@ -49,7 +50,9 @@ const FreePractice = () => {
   const [message, setMessage] = useState<string | null>(null)
   const [isDictating, setIsDictating] = useState(false)
 
-  const deferredPhrase = useDeferredValue(phrase)
+  const typedPhrase = useDeferredValue(phrase)
+  // The field waits for the last word to be finished; the practice does not
+  const deferredPhrase = useMemo(() => addApostrophes(typedPhrase), [typedPhrase])
   const { dictionary, isLoading, error: dictionaryError } = useDictionary()
   const recognition = useSpeechRecognition()
   const pronouncer = usePronouncer()
@@ -116,7 +119,7 @@ const FreePractice = () => {
     const heard = await recognition.listen()
     setIsDictating(false)
     if (!heard) return
-    const text = heard.transcript.trim()
+    const text = addApostrophes(heard.transcript.trim())
     setPhrase(text)
     if (dictionary) speak(text, toDictionaryWords(dictionary, tokenize(text)))
   }

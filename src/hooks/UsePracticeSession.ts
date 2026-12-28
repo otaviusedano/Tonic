@@ -4,6 +4,7 @@ import { toDictionaryWords, type PronouncingDictionary } from '@/services/dictio
 import { recordSavedScore } from '@/services/savedPhrases'
 import type { SpeechAlternative } from '@/types/speech'
 import type { Attempt, DictionaryWord } from '@/types/pronunciation'
+import { addApostrophes } from '@/utils/contractions'
 import { scorePronunciation } from '@/utils/scorePronunciation'
 import { canRecordWhileListening, reportNothingHeard } from '@/utils/micSharing'
 import { normalizePhrase, tokenize } from '@/utils/tokenize'
@@ -50,10 +51,11 @@ const usePracticeSession = ({ targetText, dictionary, listen }: UsePracticeSessi
       return false
     }
 
+    const heardText = addApostrophes(heard.transcript.trim())
     const result = scorePronunciation({
       target: targetWords,
-      heard: toDictionaryWords(dictionary, tokenize(heard.transcript)),
-      heardText: heard.transcript.trim(),
+      heard: toDictionaryWords(dictionary, tokenize(heardText)),
+      heardText,
       confidence: Number.isFinite(heard.confidence) && heard.confidence > 0 ? heard.confidence : null,
     })
 
