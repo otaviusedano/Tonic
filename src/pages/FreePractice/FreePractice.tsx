@@ -203,14 +203,17 @@ const FreePractice = () => {
         />
       )}
 
-      {feedback && <p className={styles.error}>{feedback}</p>}
-
       <AttemptHistory attempts={ownVoice.isRevealed ? session.attempts : session.attempts.slice(0, -1)} />
 
       <MethodNote />
 
       <footer className={styles.dock}>
         <div className={styles.dockInner}>
+          {feedback && (
+            <p className={styles.error} role="alert">
+              {feedback}
+            </p>
+          )}
           <PracticeControls
             onListen={handleListen}
             onRepeat={handleRepeat}

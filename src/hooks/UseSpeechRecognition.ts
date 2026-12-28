@@ -6,12 +6,21 @@ import type {
   SpeechRecognitionConstructor,
 } from '@/types/speech'
 
+/**
+ * On a Mac, WebKit browsers other than Safari use Apple's speech service, which
+ * refuses them while Dictation is off, even with the microphone allowed.
+ */
+const DICTATION_HELP =
+  'O navegador bloqueou o reconhecimento de voz. No Mac, ligue o Ditado em Ajustes do Sistema → Teclado → Ditado e tente de novo.'
+
 const ERROR_MESSAGES: Record<string, string> = {
   'not-allowed': 'Permissão do microfone negada. Libere o acesso nas configurações do navegador.',
-  'service-not-allowed': 'O navegador bloqueou o serviço de reconhecimento de voz.',
+  'service-not-allowed': DICTATION_HELP,
   'no-speech': 'Não detectei fala. Tente de novo, falando perto do microfone.',
   'audio-capture': 'Nenhum microfone encontrado.',
   network: 'O serviço de reconhecimento de voz do navegador está indisponível (sem conexão).',
+  // WebKit reports a refusal by the speech service as "aborted"
+  aborted: DICTATION_HELP,
 }
 
 const getRecognitionConstructor = (): SpeechRecognitionConstructor | null => {
@@ -59,12 +68,15 @@ const useSpeechRecognition = (): UseSpeechRecognitionReturn => {
         if (alternative?.transcript.trim()) best = alternative
       }
       recognition.onerror = (event) => {
-        if (event.error === 'aborted') return
+        // Replaced by a newer attempt: aborted by this hook, not by the browser
+        if (recognitionRef.current !== recognition) return
         setError(ERROR_MESSAGES[event.error] ?? `Erro no reconhecimento de voz (${event.error}).`)
       }
       recognition.onend = () => {
-        setIsListening(false)
-        recognitionRef.current = null
+        if (recognitionRef.current === recognition) {
+          setIsListening(false)
+          recognitionRef.current = null
+        }
         resolve(best)
       }
 

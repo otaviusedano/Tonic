@@ -11,7 +11,7 @@ npm test         # testes da lógica de sílabas e pontuação
 npm run build
 ```
 
-O microfone exige **Chrome, Edge ou Safari** (Web Speech API) e `localhost` ou HTTPS. O Firefox não tem reconhecimento de voz, então lá só funcionam as sílabas e o botão Ouvir.
+O microfone exige **Chrome, Edge ou Safari** (Web Speech API) e `localhost` ou HTTPS. O Firefox não tem reconhecimento de voz, então lá só funcionam as sílabas e o botão Ouvir. No Mac, navegadores WebKit que não são o Safari (como o Search) só reconhecem a fala com o **Ditado** ligado em Ajustes do Sistema → Teclado.
 
 ## Publicação
 
