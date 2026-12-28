@@ -29,7 +29,7 @@
 .lips { fill: var(--color-lips); }
 .cavity { fill: var(--color-cavity); }
 .tongue { fill: var(--color-tongue); }
-.teeth { fill: #ffffff; }
+.teeth { fill: var(--color-teeth); }
 .seam { fill: none; stroke: var(--color-cavity); stroke-width: 2; stroke-linecap: round; }
 
 .caption {

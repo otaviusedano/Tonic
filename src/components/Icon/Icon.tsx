@@ -1,4 +1,4 @@
-export type IconName = 'speaker' | 'mic' | 'stop' | 'close' | 'info' | 'trend' | 'bookmark' | 'check' | 'play' | 'trash'
+export type IconName = 'speaker' | 'mic' | 'stop' | 'close' | 'info' | 'trend' | 'bookmark' | 'check' | 'play' | 'trash' | 'sun' | 'moon'
 
 const PATHS: Record<IconName, string> = {
   speaker: 'M4 9v6h4l5 4V5L8 9H4Zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4Zm-2.5-8.2v2.1a7 7 0 0 1 0 12.2v2.1a9 9 0 0 0 0-16.4Z',
@@ -10,6 +10,8 @@ const PATHS: Record<IconName, string> = {
   bookmark: 'M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Zm0 15-5-2.2L7 18V5h10v13Z',
   check: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z',
   play: 'M8 5v14l11-7z',
+  sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm-1-6h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM3.5 4.9l1.4-1.4L7 5.6 5.6 7zm13.5 13.5 1.4-1.4 2.1 2.1-1.4 1.4zM19.1 3.5l1.4 1.4L18.4 7 17 5.6zM5.6 17 7 18.4l-2.1 2.1-1.4-1.4z',
+  moon: 'M20.7 14.6A9 9 0 0 1 9.4 3.3 9 9 0 1 0 20.7 14.6Z',
   trash: 'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z',
 }
 

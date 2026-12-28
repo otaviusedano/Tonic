@@ -27,8 +27,30 @@
   letter-spacing: -0.02em;
 }
 
+.mark rect { fill: var(--color-primary); }
+.mark path { fill: none; stroke: var(--color-accent); stroke-width: 3; stroke-linecap: round; }
+.mark circle { fill: var(--color-on-primary); }
+:global([data-theme='dark']) .mark path { stroke: var(--color-on-primary); }
+
+.theme {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink-muted);
+}
+
+.theme:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
 .nav {
   display: flex;
+  align-items: center;
   gap: var(--space-1);
 }
 

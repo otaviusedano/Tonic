@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light;
+
   /* Color */
   --color-bg: #f5f2ec;
   --color-surface: #ffffff;
@@ -23,6 +25,8 @@
   --color-lips: #c9776a;
   --color-cavity: #4a2226;
   --color-tongue: #e0868a;
+  --color-teeth: #ffffff;
+  --color-backdrop: rgb(28 35 33 / 0.45);
 
   /* Type */
   --font-display: 'Satoshi', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -55,11 +59,42 @@
 
   --content-width: 600px;
   /** Desktop bento grid */
-  --bento-width: 1640px;
+  --bento-width: 2000px;
   --bento-gap: 12px;
   --header-height: 61px;
 
   /* Solid tile that stands out in the bento grid */
   --tile-solid: var(--color-primary);
   --tile-solid-ink: var(--color-on-primary);
+}
+
+/* Palette: #a9fbd7 (main green), #01130b (page) and #022716 (tiles); the rest derives from them. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #01130b;
+  --color-surface: #022716;
+  --color-surface-sunken: color-mix(in srgb, #022716 55%, #01130b);
+  --color-ink: #ecfff6;
+  --color-ink-muted: #a8cdbb;
+  --color-ink-subtle: #7fa693;
+  --color-line: rgb(169 251 215 / 0.16);
+  --color-primary: #a9fbd7;
+  --color-primary-strong: #d2fdea;
+  --color-primary-soft: rgb(169 251 215 / 0.14);
+  --color-on-primary: #01130b;
+  --color-accent: #a9fbd7;
+  --color-accent-soft: rgb(169 251 215 / 0.14);
+  --color-score-high: #a9fbd7;
+  --color-score-mid: #f5c869;
+  --color-score-low: #ff9d8a;
+  --color-score-high-soft: rgb(169 251 215 / 0.14);
+  --color-score-mid-soft: rgb(245 200 105 / 0.14);
+  --color-score-low-soft: rgb(255 157 138 / 0.14);
+  --color-skin: #01130b;
+  --color-cavity: #2a0e12;
+  --color-teeth: #ecfff6;
+  --color-backdrop: rgb(0 8 4 / 0.72);
+  --shadow-card: none;
+  --shadow-float: 0 8px 40px rgb(0 0 0 / 0.5);
 }

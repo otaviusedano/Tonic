@@ -163,6 +163,11 @@
     font-size: 2rem;
   }
 
+  .intro [role='radiogroup'] button {
+    padding: 0 clamp(var(--space-2), 1vw, var(--space-4));
+    white-space: nowrap;
+  }
+
   .intro [role='radiogroup'] {
     background: var(--color-surface);
   }
@@ -226,8 +231,12 @@
   }
 
   .words > * {
-    flex: 1 1 auto;
+    flex: 1 1 clamp(112px, 10vw, 220px);
     justify-content: center;
+  }
+
+  .words > * > :first-child {
+    font-size: clamp(1.25rem, 1.6vw, 2rem);
   }
 
   .words[data-density='roomy'] > * {
@@ -278,6 +287,10 @@
     gap: var(--space-3);
     padding: var(--space-4) var(--space-5);
     box-shadow: none;
+  }
+
+  .scores > section:first-child p:not(:first-child) {
+    font-size: var(--text-md);
   }
 
   .scores > section:first-child {
@@ -333,9 +346,9 @@
 
     /* Follows the scroll and never outgrows the window: both buttons stay in reach */
     position: sticky;
-    top: calc(var(--header-height) + var(--bento-gap));
+    inset: calc(var(--header-height) + var(--bento-gap)) auto auto;
     grid-area: dock;
-    max-height: max(360px, calc(100dvh - 350px));
+    max-height: max(330px, calc(100dvh - 350px));
     z-index: 1;
     display: flex;
     padding: var(--space-4);
@@ -397,6 +410,6 @@
   }
 
   .voice option {
-    color: #01130b;
+    background: var(--tile-solid);
   }
 }

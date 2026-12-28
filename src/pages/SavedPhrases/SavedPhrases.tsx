@@ -188,20 +188,27 @@ const SavedPhrases = () => {
           </Link>
         </section>
       ) : (
-        <ul className={styles.list}>
-          {phrases.map((phrase) => (
-            <SavedCard
-              key={phrase.id}
-              phrase={phrase}
-              isPlaying={playingId === phrase.id && pronouncer.isPlaying}
-              canPlay={dictionary !== null}
-              onPlay={() => handlePlay(phrase)}
-              rate={rateOf(phrase.id)}
-              onRateChange={(rate) => setRates((current) => ({ ...current, [phrase.id]: rate }))}
-              translatorReady={translator.state === 'available'}
-            />
-          ))}
-        </ul>
+        <div className={styles.board}>
+          <ul className={styles.list}>
+            {phrases.map((phrase) => (
+              <SavedCard
+                key={phrase.id}
+                phrase={phrase}
+                isPlaying={playingId === phrase.id && pronouncer.isPlaying}
+                canPlay={dictionary !== null}
+                onPlay={() => handlePlay(phrase)}
+                rate={rateOf(phrase.id)}
+                onRateChange={(rate) => setRates((current) => ({ ...current, [phrase.id]: rate }))}
+                translatorReady={translator.state === 'available'}
+              />
+            ))}
+          </ul>
+          <Link to="/" className={styles.more}>
+            <Icon name="mic" size={28} />
+            <strong>Praticar uma frase nova</strong>
+            <span>Toque em Salvar para ela entrar aqui.</span>
+          </Link>
+        </div>
       )}
 
       <p className={styles.storage}>

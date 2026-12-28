@@ -57,6 +57,13 @@ Tudo fica no `localStorage` deste navegador (chave `tonic.saved-phrases`): texto
 
 A frase traduzida aparece em letra pequena abaixo das sílabas, e cada card de palavra mostra, ainda menor, a tradução da palavra isolada (falsos cognatos usam o glossário). Nos cards da pasta Salvos, a tradução fica embaixo da frase. Ao abrir uma palavra, mostra o sentido dela **naquela frase**. Para isso, o app traduz a frase com a palavra marcada de cinco jeitos e só aceita um sentido que também esteja na tradução da frase inteira (`utils/translation.ts`). Sem acordo, mostra a frase traduzida em vez de arriscar.
 
+## Interface
+
+- **Celular:** uma coluna, com Ouvir e Repetir fixos embaixo.
+- **Desktop (a partir de 960 px):** grade Bento que ocupa a janela, definida em `FreePractice.module.css` e `SavedPhrases.module.css`.
+- **Temas claro e escuro:** segue o sistema até você escolher no botão do topo. As cores ficam em `src/styles/tokens.css`.
+- **Apóstrofos:** contrações digitadas sem apóstrofo são corrigidas (`Im` → `I'm`, `dont` → `don't`). As que também são outra palavra (`its`, `were`, `ill`) dependem das palavras vizinhas; as regras estão em `src/utils/contractions.ts`.
+
 ## Vozes
 
 A voz de referência fala sozinha em três momentos: quando você termina de falar uma frase no microfone do campo de texto, depois da sua gravação em **Repetir** (para comparar) e quando você toca em uma palavra. Dentro da palavra, cada sílaba toca ao ser tocada.

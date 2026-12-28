@@ -5,7 +5,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgb(28 35 33 / 0.45);
+  background: var(--color-backdrop);
   animation: fade 160ms ease;
 }
 

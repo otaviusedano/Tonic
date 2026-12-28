@@ -23,3 +23,8 @@
   color: var(--color-ink);
   box-shadow: var(--shadow-card);
 }
+
+:global([data-theme='dark']) .rateActive {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}

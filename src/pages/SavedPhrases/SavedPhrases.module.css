@@ -224,13 +224,16 @@
   text-align: center;
 }
 
+.more {
+  display: none;
+}
+
 @media (min-width: 960px) {
   .page {
     display: grid;
     grid-template-columns: minmax(230px, 1fr) minmax(0, 3.55fr);
     grid-template-rows: auto 1fr;
     gap: var(--bento-gap);
-    align-items: start;
     max-width: var(--bento-width);
     min-height: calc(100dvh - var(--header-height));
     padding: var(--bento-gap);
@@ -249,14 +252,53 @@
   }
 
   .storage {
+    display: flex;
+    align-items: flex-end;
     grid-column: 1;
+    font-size: var(--text-sm);
     padding: var(--space-5) var(--space-6);
     background: var(--color-surface-sunken);
     border-radius: var(--radius-lg);
     text-align: left;
   }
 
-  .list,
+  .board {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bento-gap);
+  }
+
+  /* Takes whatever height the cards leave */
+  .more {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 150px;
+    border: 1.5px dashed var(--color-line);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+    text-decoration: none;
+  }
+
+  .more:hover {
+    border-color: var(--color-primary);
+  }
+
+  .more svg {
+    margin-bottom: var(--space-2);
+    color: var(--color-primary);
+  }
+
+  .more strong {
+    font-size: var(--text-md);
+    color: var(--color-ink);
+  }
+
+  .board,
   .emptyState {
     grid-column: 2;
     grid-row: 1 / span 2;
@@ -290,7 +332,6 @@
   }
 
   .emptyState {
-    align-self: stretch;
     justify-content: center;
   }
 }
