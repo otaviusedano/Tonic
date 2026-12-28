@@ -1,0 +1,76 @@
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.listen,
+.repeat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  text-align: left;
+  transition: transform 120ms ease, background 150ms ease;
+}
+
+.listen span,
+.repeat span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.listen small,
+.repeat small {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.listen {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+}
+
+.repeat {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border: 1.5px solid var(--color-primary);
+}
+
+.listen:not(:disabled):active,
+.repeat:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.listen:disabled,
+.repeat:disabled {
+  opacity: 0.45;
+}
+
+.recording {
+  background: var(--color-score-low);
+  border-color: var(--color-score-low);
+}
+
+.large .listen,
+.large .repeat {
+  min-height: 76px;
+  font-size: var(--text-lg);
+}
+
+.rates {
+  align-self: center;
+}

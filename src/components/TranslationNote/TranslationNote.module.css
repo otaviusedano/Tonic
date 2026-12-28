@@ -1,0 +1,25 @@
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.line,
+.expression {
+  margin: 0;
+}
+
+.expression span {
+  color: var(--color-ink-subtle);
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+}

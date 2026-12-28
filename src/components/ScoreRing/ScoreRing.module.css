@@ -1,0 +1,45 @@
+.ring {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ring svg {
+  transform: rotate(-90deg);
+}
+
+.track {
+  fill: none;
+  stroke: var(--color-surface-sunken);
+}
+
+.value {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 600ms ease;
+}
+
+.high .value { stroke: var(--color-score-high); }
+.mid .value { stroke: var(--color-score-mid); }
+.low .value { stroke: var(--color-score-low); }
+
+.label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--color-ink-muted);
+}
+
+.label strong {
+  font-size: var(--text-2xl);
+  line-height: 1;
+  color: var(--color-ink);
+  letter-spacing: -0.03em;
+}
+
+.label {
+  grid-auto-flow: column;
+  align-items: baseline;
+}
